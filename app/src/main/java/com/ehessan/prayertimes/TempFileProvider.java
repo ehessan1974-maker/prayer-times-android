@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.FileNotFoundException;
 
 /**
@@ -27,7 +28,16 @@ public class TempFileProvider extends ContentProvider {
     @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         File f = fileFor(uri);
         if (f == null || !f.exists()) throw new FileNotFoundException("الملف غير موجود");
-        return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
+        try {
+            return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
+        } catch (FileNotFoundException e) {
+            throw e;
+        } catch (IOException e) {
+            FileNotFoundException wrapped = new FileNotFoundException(
+                    e.getMessage() == null ? "تعذر فتح الملف" : e.getMessage());
+            wrapped.initCause(e);
+            throw wrapped;
+        }
     }
 
     @Override public String getType(Uri uri) {

@@ -134,16 +134,15 @@ public class NativeBridge {
                 if (l != null && (fresh == null || l.getTime() > fresh.getTime())) fresh = l;
             } catch (Exception e) {}
         }
+        final Location lastKnown = fresh;
         final long now = System.currentTimeMillis();
-        if (fresh != null && now - fresh.getTime() < 15 * 60 * 1000) {
-            replyLocation(callback, fresh);
+        if (lastKnown != null && now - lastKnown.getTime() < 15 * 60 * 1000) {
+            replyLocation(callback, lastKnown);
             return;
         }
         // إصلاح واحد سريع + مهلة
         final AtomicBoolean settled = new AtomicBoolean(false);
         final long timeout = timeoutMs > 0 ? timeoutMs : 8000;
-        // نسخة ثابتة من آخر موقع معروف لاستخدامها داخل Runnable.
-        final Location lastKnown = fresh;
         final LocationListener[] holder = new LocationListener[1];
         LocationListener listener = new LocationListener() {
             @Override public void onLocationChanged(Location l) {
