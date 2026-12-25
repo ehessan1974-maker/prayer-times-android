@@ -42,7 +42,7 @@ jobs:
           fi
 
       - name: بناء APK موقّع
-        run: ./gradlew assembleRelease --no-daemon
+        run: bash gradlew assembleRelease --no-daemon
 
       - name: تسمية الملف
         id: ver
